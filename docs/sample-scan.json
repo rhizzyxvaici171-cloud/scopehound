@@ -1,0 +1,360 @@
+{
+  "tool_version": "0.1.0",
+  "started": "2026-11-28T16:13:54+0100",
+  "finished": "2026-11-28T16:13:56+0100",
+  "authorization": "ScopeHound practice lab (loopback, owned by me)",
+  "scope": [
+    "127.0.0.1/32"
+  ],
+  "hosts": [
+    {
+      "name": "127.0.0.1",
+      "ips": [
+        "127.0.0.1"
+      ],
+      "cnames": [],
+      "sources": [
+        "scope"
+      ],
+      "nxdomain": false
+    }
+  ],
+  "services": [
+    {
+      "host": "127.0.0.1",
+      "ip": "127.0.0.1",
+      "port": 6379,
+      "name": "redis",
+      "product": "5.0.7",
+      "banner": "$90\r\n# Server\r\nredis_version:5.0.7\r\nos:Linux\r\nconnected_clients:1",
+      "tls": false,
+      "http": null,
+      "tls_info": null
+    },
+    {
+      "host": "127.0.0.1",
+      "ip": "127.0.0.1",
+      "port": 8081,
+      "name": "http",
+      "product": "",
+      "banner": "",
+      "tls": false,
+      "http": {
+        "url": "http://127.0.0.1:8081/",
+        "status": 200,
+        "title": "Ops Admin Console",
+        "server": "nginx/1.18.0",
+        "tech": [
+          "nginx/1.18.0",
+          "Grafana"
+        ],
+        "redirect": ""
+      },
+      "tls_info": null
+    },
+    {
+      "host": "127.0.0.1",
+      "ip": "127.0.0.1",
+      "port": 8082,
+      "name": "http",
+      "product": "",
+      "banner": "",
+      "tls": false,
+      "http": {
+        "url": "http://127.0.0.1:8082/",
+        "status": 200,
+        "title": "ShopFront",
+        "server": "Vercel",
+        "tech": [
+          "Vercel",
+          "Next.js"
+        ],
+        "redirect": ""
+      },
+      "tls_info": null
+    },
+    {
+      "host": "127.0.0.1",
+      "ip": "127.0.0.1",
+      "port": 8083,
+      "name": "http",
+      "product": "",
+      "banner": "",
+      "tls": false,
+      "http": {
+        "url": "http://127.0.0.1:8083/",
+        "status": 200,
+        "title": "Legacy Portal",
+        "server": "Apache/2.2.15 (CentOS) PHP/5.3.3",
+        "tech": [
+          "Apache/2.2.15 (CentOS) PHP/5.3.3"
+        ],
+        "redirect": ""
+      },
+      "tls_info": null
+    }
+  ],
+  "findings": [
+    {
+      "check": "exposed-redis",
+      "title": "Redis reachable",
+      "severity": "critical",
+      "host": "127.0.0.1",
+      "port": 6379,
+      "evidence": "Redis has no authentication by default and allows writing arbitrary keys, which is a common path to code execution. ($90\r\n# Server\r\nredis_version:5.0.7\r\nos:Linux\r\nconnected_clients:1)",
+      "remediation": "Bind Redis to localhost, require a password, and firewall the port.",
+      "references": []
+    },
+    {
+      "check": "admin-surface",
+      "title": "Management interface exposed",
+      "severity": "high",
+      "host": "127.0.0.1",
+      "port": 8081,
+      "evidence": "http://127.0.0.1:8081/ (Ops Admin Console) is reachable and appears to be open.",
+      "remediation": "Restrict management interfaces to a VPN or trusted IPs; require strong auth.",
+      "references": []
+    },
+    {
+      "check": "js-secret",
+      "title": "Possible secret in client-side JavaScript",
+      "severity": "high",
+      "host": "127.0.0.1",
+      "port": 8082,
+      "evidence": "Stripe live secret key found in /_next/static/chunks/main.js (sample: sk_live_51FA\u2026).",
+      "remediation": "Never ship secrets to the browser. Move it server-side and rotate it.",
+      "references": []
+    },
+    {
+      "check": "exposed-routes",
+      "title": "Internal/admin routes referenced by the front end",
+      "severity": "low",
+      "host": "127.0.0.1",
+      "port": 8081,
+      "evidence": "Front-end code references 2 sensitive route(s), e.g. /admin/settings, /admin/users.",
+      "remediation": "Ensure these routes enforce authorization server-side; don't rely on them being hidden.",
+      "references": []
+    },
+    {
+      "check": "exposed-routes",
+      "title": "Internal/admin routes referenced by the front end",
+      "severity": "low",
+      "host": "127.0.0.1",
+      "port": 8082,
+      "evidence": "Front-end code references 4 sensitive route(s), e.g. /api/v2/admin/users, /api/v2/internal, /api/v2/internal/metrics, /admin.",
+      "remediation": "Ensure these routes enforce authorization server-side; don't rely on them being hidden.",
+      "references": []
+    },
+    {
+      "check": "version-leak",
+      "title": "Server version disclosed",
+      "severity": "info",
+      "host": "127.0.0.1",
+      "port": 8081,
+      "evidence": "Server header reveals 'nginx/1.18.0'.",
+      "remediation": "Suppress version details in the Server header.",
+      "references": []
+    },
+    {
+      "check": "version-leak",
+      "title": "Server version disclosed",
+      "severity": "info",
+      "host": "127.0.0.1",
+      "port": 8083,
+      "evidence": "Server header reveals 'Apache/2.2.15 (CentOS) PHP/5.3.3'.",
+      "remediation": "Suppress version details in the Server header.",
+      "references": []
+    }
+  ],
+  "skipped": [],
+  "stats": {
+    "hosts_in_scope": 1,
+    "live_hosts": 1,
+    "open_services": 4,
+    "findings": 7,
+    "profiled": 2,
+    "connections_allowed": 21,
+    "connections_blocked": 0
+  },
+  "profiles": {
+    "127.0.0.1:8081": {
+      "base_url": "http://127.0.0.1:8081/",
+      "host": "127.0.0.1",
+      "port": 8081,
+      "title": "Ops Admin Console",
+      "technologies": [
+        "nginx/1.18.0",
+        "Grafana"
+      ],
+      "endpoints": [
+        {
+          "path": "/static/app.js",
+          "kind": "asset",
+          "sources": [
+            "html",
+            "js"
+          ]
+        },
+        {
+          "path": "/admin/settings",
+          "kind": "page",
+          "sources": [
+            "html",
+            "js"
+          ]
+        },
+        {
+          "path": "/admin/users",
+          "kind": "page",
+          "sources": [
+            "html",
+            "js"
+          ]
+        }
+      ],
+      "api_endpoints": [],
+      "scripts": [
+        "/static/app.js"
+      ],
+      "secrets": [],
+      "robots_disallow": [],
+      "sitemap_urls": [],
+      "notes": [
+        "Publishes a security.txt contact (good sign for coordinated disclosure)."
+      ]
+    },
+    "127.0.0.1:8082": {
+      "base_url": "http://127.0.0.1:8082/",
+      "host": "127.0.0.1",
+      "port": 8082,
+      "title": "ShopFront",
+      "technologies": [
+        "Vercel",
+        "Next.js"
+      ],
+      "endpoints": [
+        {
+          "path": "/api/v2",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:api"
+          ]
+        },
+        {
+          "path": "/api/v2/admin/users",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:api",
+            "js:fetch"
+          ]
+        },
+        {
+          "path": "/api/v2/internal",
+          "kind": "api",
+          "sources": [
+            "robots.txt"
+          ]
+        },
+        {
+          "path": "/api/v2/internal/metrics",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:api",
+            "js:fetch"
+          ]
+        },
+        {
+          "path": "/api/v2/orders",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:api"
+          ]
+        },
+        {
+          "path": "/api/v2/payments/refund",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:api"
+          ]
+        },
+        {
+          "path": "/api/v2/products",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:api",
+            "js:fetch"
+          ]
+        },
+        {
+          "path": "/graphql",
+          "kind": "api",
+          "sources": [
+            "js",
+            "js:fetch"
+          ]
+        },
+        {
+          "path": "/_next/static/chunks/main.js",
+          "kind": "asset",
+          "sources": [
+            "html"
+          ]
+        },
+        {
+          "path": "/account/settings",
+          "kind": "page",
+          "sources": [
+            "js"
+          ]
+        },
+        {
+          "path": "/admin",
+          "kind": "page",
+          "sources": [
+            "robots.txt"
+          ]
+        }
+      ],
+      "api_endpoints": [
+        "/api/v2",
+        "/api/v2/admin/users",
+        "/api/v2/internal",
+        "/api/v2/internal/metrics",
+        "/api/v2/orders",
+        "/api/v2/payments/refund",
+        "/api/v2/products",
+        "/graphql"
+      ],
+      "scripts": [
+        "/_next/static/chunks/main.js"
+      ],
+      "secrets": [
+        {
+          "script": "/_next/static/chunks/main.js",
+          "kind": "Stripe live secret key",
+          "sample": "sk_live_51FA\u2026"
+        },
+        {
+          "script": "/_next/static/chunks/main.js",
+          "kind": "hardcoded credential",
+          "sample": "apiKey: \"sk_\u2026"
+        }
+      ],
+      "robots_disallow": [
+        "/admin",
+        "/api/v2/internal"
+      ],
+      "sitemap_urls": [],
+      "notes": [
+        "Publishes a security.txt contact (good sign for coordinated disclosure).",
+        "Reconstructed 8 API endpoint(s) from the front end."
+      ]
+    }
+  }
+}

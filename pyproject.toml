@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scopehound"
+version = "0.1.0"
+description = "Authorized network reconnaissance that stays in scope."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Rhizzy X Vaici"}]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["security", "recon", "pentest", "scanner", "port-scanner", "osint", "attack-surface", "devsecops"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Topic :: Security",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://github.com/rhizzyxvaici171-cloud/scopehound"
+
+[project.scripts]
+scopehound = "scopehound.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
